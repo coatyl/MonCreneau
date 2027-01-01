@@ -37,10 +37,9 @@ export function readId(value: unknown) {
 // accepte seulement le format envoyé par le formulaire, comme 2027-01-15T09:00
 export function readDate(value: unknown) {
   const text = String(value);
-  const isDateTime = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(text);
   const date = new Date(`${text}Z`);
-  // JavaScript change le 30 février en 1er mars, donc on vérifie que la date n'a pas bougé
-  if (!isDateTime || Number.isNaN(date.getTime()) || !date.toISOString().startsWith(text)) {
+  // on réécrit la date et on compare : le 30 février devient le 1er mars, donc il est refusé
+  if (Number.isNaN(date.getTime()) || date.toISOString().slice(0, 16) !== text) {
     throw httpError(400, 'Date invalide.');
   }
   return text;

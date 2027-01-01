@@ -5,16 +5,12 @@ export function httpError(status: number, message: string) {
   return Object.assign(new Error(message), { status, userMessage: message });
 }
 
-// vérifie si MySQL a refusé pour une raison précise, comme un doublon
-export function hasCode(error: unknown, code: string) {
-  return error instanceof Error && 'code' in error && error.code === code;
-}
-
 export function routeNotFound(req: Request, res: Response) {
   res.status(404).json({ error: 'Route introuvable.' });
 }
 
 // toutes les erreurs des routes arrivent ici et repartent en JSON
+// next ne sert pas, mais Express reconnaît cette fonction à ses quatre paramètres
 export function handleError(
   error: Error & { status?: number; userMessage?: string },
   req: Request,

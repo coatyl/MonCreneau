@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { execute, select } from '../db.ts';
-import { hasCode, httpError } from '../errors.ts';
+import { httpError } from '../errors.ts';
 import { requireLogin, requireRole } from '../session.ts';
 import { readDate, readId } from '../validation.ts';
 
@@ -83,9 +83,9 @@ router.delete('/:id', async (req, res) => {
       throw httpError(404, 'Créneau introuvable.');
     }
     res.json({ message: 'Créneau supprimé.' });
-  } catch (error) {
+  } catch (error: any) {
     // un rendez-vous utilise ce créneau, la clé étrangère empêche de le supprimer
-    if (hasCode(error, 'ER_ROW_IS_REFERENCED_2')) {
+    if (error.code === 'ER_ROW_IS_REFERENCED_2') {
       throw httpError(409, 'Ce créneau est réservé par un patient.');
     }
     throw error;

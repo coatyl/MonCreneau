@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import bcrypt from 'bcryptjs';
 import { execute, select } from '../db.ts';
-import { hasCode, httpError } from '../errors.ts';
+import { httpError } from '../errors.ts';
 import { openSession, closeSession, requireLogin } from '../session.ts';
 import { readText, readEmail, readPassword } from '../validation.ts';
 import type { Account, User } from '../types.ts';
@@ -10,23 +10,23 @@ const router = Router();
 
 // l'inscription crée toujours un patient, même si on envoie un autre rôle
 router.post('/register', async (req, res) => {
-  const { fullName, email, password } = req.body ?? {};
-  const name = readText(fullName, 'Nom complet', 2, 120);
-  const address = readEmail(email);
+  const name = readText(req.body?.fullName, 'Nom complet', 2, 120);
+  const email = readEmail(req.body?.email);
+  const password = readPassword(req.body?.password);
   // on enregistre le mot de passe haché avec bcrypt, jamais le vrai
-  const hash = await bcrypt.hash(readPassword(password), 10);
+  const hash = await bcrypt.hash(password, 10);
 
   try {
     const result = await execute(
       'INSERT INTO users (full_name, email, password_hash) VALUES (?, ?, ?)',
-      [name, address, hash]
+      [name, email, hash]
     );
     const user: User = { id: result.insertId, name, role: 'patient' };
     openSession(res, user);
     res.status(201).json({ user });
-  } catch (error) {
+  } catch (error: any) {
     // l'e-mail est UNIQUE dans la table, donc MySQL refuse un doublon
-    if (hasCode(error, 'ER_DUP_ENTRY')) {
+    if (error.code === 'ER_DUP_ENTRY') {
       throw httpError(409, 'Cette adresse e-mail est déjà utilisée.');
     }
     throw error;
@@ -35,12 +35,12 @@ router.post('/register', async (req, res) => {
 
 // compare le mot de passe avec celui haché dans la base, puis ouvre la session
 router.post('/login', async (req, res) => {
-  const { email, password } = req.body ?? {};
-  const address = readEmail(email);
-  const [account] = await select<Account>('SELECT * FROM users WHERE email = ?', [address]);
+  const email = readEmail(req.body?.email);
+  const password = String(req.body?.password);
+  const [account] = await select<Account>('SELECT * FROM users WHERE email = ?', [email]);
 
   // même message pour les deux cas, pour ne pas dire quels e-mails existent
-  if (!account || !(await bcrypt.compare(String(password), account.password_hash))) {
+  if (!account || !(await bcrypt.compare(password, account.password_hash))) {
     throw httpError(401, 'E-mail ou mot de passe incorrect.');
   }
 

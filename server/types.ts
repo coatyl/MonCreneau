@@ -23,7 +23,6 @@ export type Appointment = {
   doctor_name: string;
   specialty: string;
   starts_at: string;
-  ends_at: string;
   reason: string;
   status: 'booked' | 'completed';
 };

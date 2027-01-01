@@ -7,16 +7,24 @@ const STATUS_LABELS = { booked: 'Réservé', completed: 'Terminé' };
 const slotForm = document.querySelector('#slot-form');
 const planning = document.querySelector('#planning');
 
+// réservé et déjà commencé, donc le médecin peut le terminer
+function canComplete(slot) {
+  return slot.status === 'booked' && !isUpcoming(slot);
+}
+
 // compte les créneaux pour les chiffres en haut de la page
 function countSlots(slots) {
   const now = new Date();
-  const taken = slots.filter(slot => slot.appointment_id !== null);
-  return {
-    today: taken.filter(slot => new Date(slot.starts_at).toDateString() === now.toDateString()).length,
-    upcoming: slots.filter(isUpcoming).length,
-    unfinished: slots.filter(slot => slot.status === 'booked' && !isUpcoming(slot)).length,
-    free: slots.filter(slot => slot.appointment_id === null && new Date(slot.starts_at) > now).length
-  };
+  const numbers = { today: 0, upcoming: 0, unfinished: 0, free: 0 };
+  for (const slot of slots) {
+    const start = new Date(slot.starts_at);
+    const isFree = slot.appointment_id === null;
+    if (!isFree && start.toDateString() === now.toDateString()) numbers.today++;
+    if (isUpcoming(slot)) numbers.upcoming++;
+    if (canComplete(slot)) numbers.unfinished++;
+    if (isFree && start > now) numbers.free++;
+  }
+  return numbers;
 }
 
 async function loadPlanning() {
@@ -34,12 +42,11 @@ function createSlotRow(slot) {
     reason: slot.reason ?? '',
     status: STATUS_LABELS[slot.status] ?? 'Libre'
   });
-  // le CSS choisit la couleur du point avec data-status
+  // le CSS choisit la couleur du statut avec data-status
   row.querySelector('.status').dataset.status = slot.status;
 
   const completeButton = row.querySelector('[data-action="complete"]');
-  // on peut terminer seulement un rendez-vous réservé qui a déjà commencé
-  completeButton.hidden = slot.status !== 'booked' || new Date(slot.starts_at) > new Date();
+  completeButton.hidden = !canComplete(slot);
   completeButton.addEventListener('click', () => {
     if (!confirm('Terminer ce rendez-vous ? On ne peut pas revenir en arrière.')) return;
     attempt(() => update('PUT', `/appointments/${slot.appointment_id}`, { status: 'completed' }));

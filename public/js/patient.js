@@ -1,6 +1,6 @@
 import {
-  api, attempt, fillDayTable, fillTemplate, formatTime, groupByDay, isUpcoming, onSubmit, openPage,
-  readForm, showMessage, showNext
+  api, attempt, fillDayTable, fillTemplate, formatDay, formatTime, groupByDay, isUpcoming, onSubmit,
+  openPage, readForm, showMessage, showNext
 } from './common.js';
 
 // on redemande les créneaux au serveur toutes les 15 secondes
@@ -44,11 +44,16 @@ function createDoctorCard(doctor) {
   });
   card.classList.toggle('selected', doctor.id === selectedDoctor?.id);
   card.querySelector('button').addEventListener('click', () => {
-    doctorList.querySelector('.selected')?.classList.remove('selected');
-    card.classList.add('selected');
+    markSelected(doctorList, card);
     attempt(() => chooseDoctor(doctor));
   });
   return card;
+}
+
+// un seul élément de la liste est choisi à la fois
+function markSelected(list, element) {
+  list.querySelector('.selected')?.classList.remove('selected');
+  element.classList.add('selected');
 }
 
 async function chooseDoctor(doctor) {
@@ -77,22 +82,27 @@ async function loadSlots() {
 
 // affiche les jours, puis seulement les heures du jour choisi
 function showSlots(slots) {
+  dayList.replaceChildren();
+  if (slots.length === 0) {
+    slotList.textContent = 'Aucun créneau libre pour le moment.';
+    return;
+  }
+
   const days = groupByDay(slots);
   // au début, ou si le jour choisi n'a plus d'heure libre, on prend le premier jour
   if (!days.has(selectedDay)) {
-    selectedDay = [...days.keys()][0];
+    selectedDay = formatDay(slots[0].starts_at);
   }
-  dayList.replaceChildren(...[...days].map(([day, daySlots]) => createDayButton(day, daySlots, slots)));
-  slotList.replaceChildren(...(days.get(selectedDay) ?? []).map(createSlotButton));
-  if (slots.length === 0) {
-    slotList.textContent = 'Aucun créneau libre pour le moment.';
+  for (const [day, daySlots] of days) {
+    dayList.append(createDayButton(day, daySlots.length, slots));
   }
+  slotList.replaceChildren(...days.get(selectedDay).map(createSlotButton));
 }
 
 // day est écrit comme « samedi 2 janvier 2027 », on le coupe aux espaces
-function createDayButton(day, daySlots, slots) {
+function createDayButton(day, total, slots) {
   const [weekday, number, month] = day.split(' ');
-  const free = daySlots.length === 1 ? '1 libre' : `${daySlots.length} libres`;
+  const free = total === 1 ? '1 libre' : `${total} libres`;
   const button = fillTemplate('#day-template', { weekday, number, month, free });
   button.classList.toggle('selected', day === selectedDay);
   button.addEventListener('click', () => {
@@ -111,8 +121,7 @@ function createSlotButton(slot) {
   button.classList.toggle('selected', slot.id === selectedSlotId);
   button.addEventListener('click', () => {
     selectedSlotId = slot.id;
-    slotList.querySelector('.selected')?.classList.remove('selected');
-    button.classList.add('selected');
+    markSelected(slotList, button);
   });
   return button;
 }
@@ -145,20 +154,19 @@ async function loadAppointments() {
 }
 
 function createAppointmentRow(appointment) {
-  const isCompleted = appointment.status === 'completed';
   const row = fillTemplate('#appointment-template', {
     time: formatTime(appointment.starts_at),
     doctor: `Dr ${appointment.doctor_name}, ${appointment.specialty}`,
     reason: appointment.reason,
-    status: isCompleted ? 'Terminé' : 'Planifié'
+    status: appointment.status === 'completed' ? 'Terminé' : 'Planifié'
   });
-  // le CSS choisit la couleur du point avec data-status
+  // le CSS choisit la couleur du statut avec data-status
   row.querySelector('.status').dataset.status = appointment.status;
   row.querySelector('a').href = `/api/appointments/${appointment.id}/confirmation.pdf`;
 
   const cancelButton = row.querySelector('button');
   // on ne peut plus annuler un rendez-vous terminé ou déjà commencé
-  cancelButton.hidden = isCompleted || new Date(appointment.starts_at) <= new Date();
+  cancelButton.hidden = !isUpcoming(appointment);
   cancelButton.addEventListener('click', () => attempt(() => cancelAppointment(appointment.id)));
   return row;
 }

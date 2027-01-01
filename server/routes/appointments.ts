@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { execute, select } from '../db.ts';
-import { hasCode, httpError } from '../errors.ts';
+import { httpError } from '../errors.ts';
 import { sendConfirmation } from '../pdf.ts';
 import { requireLogin, requireRole } from '../session.ts';
 import { readId, readText } from '../validation.ts';
@@ -9,7 +9,7 @@ import type { Appointment, User } from '../types.ts';
 // on joint users deux fois, une pour le nom du médecin et une pour le patient
 const SELECT_APPOINTMENTS = `
   SELECT appointments.id, appointments.patient_id, appointments.reason, appointments.status,
-         slots.starts_at, slots.ends_at,
+         slots.starts_at,
          doctors.user_id AS doctor_user_id, doctors.specialty,
          doctor_users.full_name AS doctor_name,
          patients.full_name AS patient_name
@@ -43,7 +43,7 @@ router.use(requireLogin);
 
 // les rendez-vous du patient connecté
 router.get('/', requireRole('patient'), async (req, res) => {
-  const appointments = await select<Appointment>(
+  const appointments = await select(
     `${SELECT_APPOINTMENTS} WHERE appointments.patient_id = ? ORDER BY slots.starts_at DESC`,
     [req.user.id]
   );
@@ -80,13 +80,13 @@ router.post('/', requireRole('patient'), async (req, res) => {
       [req.user.id, slotId, reason]
     );
     res.status(201).json({ id: result.insertId, message: 'Rendez-vous confirmé.' });
-  } catch (error) {
+  } catch (error: any) {
     // slot_id est UNIQUE, donc si deux patients réservent en même temps le deuxième est refusé
-    if (hasCode(error, 'ER_DUP_ENTRY')) {
+    if (error.code === 'ER_DUP_ENTRY') {
       throw httpError(409, 'Ce créneau vient d’être réservé. Choisissez-en un autre.');
     }
     // le médecin a supprimé le créneau juste avant
-    if (hasCode(error, 'ER_NO_REFERENCED_ROW_2')) {
+    if (error.code === 'ER_NO_REFERENCED_ROW_2') {
       throw httpError(404, 'Ce créneau n’existe plus.');
     }
     throw error;

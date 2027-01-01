@@ -10,7 +10,7 @@
   "scripts": {
     "start": "node server/server.ts",
     "dev": "node --watch server/server.ts",
-    "check": "node node_modules/typescript/bin/tsc"
+    "check": "tsc"
   },
   "dependencies": {
     "bcryptjs": "^3.0.2",

@@ -1,16 +1,17 @@
-// un espace qui garde « à 10:00 » sur la même ligne
-const NO_BREAK = '\u00a0';
-const PAGES = { patient: '/patient.html', doctor: '/doctor.html', admin: '/admin.html' };
+let messageTimer;
 
 // envoie une requête à l'API et renvoie la réponse, ou une erreur avec le message du serveur
 export async function api(method, url, body) {
-  const response = await fetch(`/api${url}`, {
-    method,
-    headers: { 'Content-Type': 'application/json' },
-    body: body && JSON.stringify(body)
-  }).catch(() => {
+  let response;
+  try {
+    response = await fetch(`/api${url}`, {
+      method,
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body)
+    });
+  } catch {
     throw new Error('Le serveur ne répond pas.');
-  });
+  }
   // la session a expiré pendant qu'on utilisait la page
   if (response.status === 401 && location.pathname !== '/') {
     location.href = '/';
@@ -22,8 +23,9 @@ export async function api(method, url, body) {
   return data;
 }
 
+// chaque page a le nom de son rôle : patient.html, doctor.html, admin.html
 export function goToUserPage(user) {
-  location.href = PAGES[user.role];
+  location.href = `/${user.role}.html`;
 }
 
 // renvoie vers la connexion si on n'est pas connecté, ou vers la page de son rôle
@@ -52,13 +54,14 @@ export async function openPage(role) {
   return true;
 }
 
+// affiche un message pendant 4 secondes, ou 10 si c'est une erreur
 export function showMessage(text, isError = false) {
   const message = document.querySelector('#message');
   message.textContent = text;
   message.classList.toggle('error', isError);
   message.hidden = false;
-  clearTimeout(showMessage.timer);
-  showMessage.timer = setTimeout(() => { message.hidden = true; }, isError ? 10000 : 4000);
+  clearTimeout(messageTimer);
+  messageTimer = setTimeout(() => { message.hidden = true; }, isError ? 10000 : 4000);
 }
 
 // lance une action et affiche le message si elle échoue
@@ -112,8 +115,15 @@ export function groupByDay(items) {
 // remplit le bandeau du prochain rendez-vous, en haut de la page
 export function showNext(item, details, emptyText) {
   const date = document.querySelector('#next-date');
-  date.textContent = item ? `${formatDay(item.starts_at)} à${NO_BREAK}${formatTime(item.starts_at)}` : emptyText;
-  document.querySelector('#next-details').textContent = item ? details : '';
+  const text = document.querySelector('#next-details');
+  if (item) {
+    // \u00a0 est un espace qui garde « à 10:00 » sur la même ligne
+    date.textContent = `${formatDay(item.starts_at)} à\u00a0${formatTime(item.starts_at)}`;
+    text.textContent = details;
+  } else {
+    date.textContent = emptyText;
+    text.textContent = '';
+  }
 }
 
 // met chaque chiffre dans la case qui a le même nom comme id
