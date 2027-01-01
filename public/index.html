@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>MonCréneau : connexion</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="/style.css">
+    <script type="module" src="/js/login.js"></script>
+  </head>
+  <body>
+    <main class="welcome">
+      <section class="intro">
+        <a class="brand" href="/">MonCréneau</a>
+        <div>
+          <h1>Votre médecin a une heure pour vous.</h1>
+          <p>Choisissez un médecin, prenez une heure libre et téléchargez votre confirmation.</p>
+        </div>
+        <!-- juste un dessin : une journée avec des heures libres et des heures prises -->
+        <div class="sample" aria-hidden="true">
+          <span class="taken">09:00</span>
+          <span>09:30</span>
+          <span>10:00</span>
+          <span class="taken">10:30</span>
+          <span class="taken">11:00</span>
+          <span>14:00</span>
+          <span class="taken">14:30</span>
+          <span>15:00</span>
+        </div>
+      </section>
+
+      <section class="sign-in">
+        <form id="login-form" class="stack">
+          <h2>Connexion</h2>
+          <label>Adresse e-mail
+            <input name="email" type="email" autocomplete="email" required>
+          </label>
+          <label>Mot de passe
+            <input name="password" type="password" autocomplete="current-password" required>
+          </label>
+          <button>Se connecter</button>
+          <button type="button" class="link" id="show-register">Créer un compte patient</button>
+        </form>
+
+        <!-- caché au début, login.js l'affiche à la place de la connexion -->
+        <form id="register-form" class="stack" hidden>
+          <h2>Créer un compte</h2>
+          <label>Nom complet
+            <input name="fullName" autocomplete="name" minlength="2" maxlength="120" required>
+          </label>
+          <label>Adresse e-mail
+            <input name="email" type="email" autocomplete="email" maxlength="190" required>
+          </label>
+          <label>Mot de passe (8 caractères minimum)
+            <input name="password" type="password" autocomplete="new-password" minlength="8" maxlength="72" required>
+          </label>
+          <button>Créer mon compte</button>
+          <button type="button" class="link" id="show-login">J'ai déjà un compte</button>
+        </form>
+
+        <p id="message" class="message" role="status" hidden></p>
+      </section>
+    </main>
+  </body>
+</html>

@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>MonCréneau : espace patient</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="/style.css">
+    <script type="module" src="/js/patient.js"></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="/patient.html">MonCréneau</a>
+      <a href="#doctors">Médecins</a>
+      <a href="#my-appointments">Mes rendez-vous</a>
+      <button id="logout" class="secondary">Déconnexion</button>
+    </header>
+
+    <main class="page">
+      <section class="hello">
+        <div>
+          <h1>Bonjour <span id="user-name"></span></h1>
+          <p class="soft">Qui souhaitez-vous consulter ?</p>
+          <label>Rechercher un médecin par nom ou spécialité
+            <input id="search" type="search">
+          </label>
+        </div>
+        <div class="next">
+          <p>Votre prochain rendez-vous</p>
+          <strong id="next-date"></strong>
+          <p id="next-details"></p>
+        </div>
+      </section>
+
+      <!-- patient.js ajoute une carte par médecin -->
+      <div id="doctors" class="doctors"></div>
+
+      <!-- caché tant qu'on n'a pas choisi un médecin -->
+      <section id="booking" class="card booking" hidden>
+        <h2>Les heures libres de <span id="booking-doctor"></span></h2>
+        <div>
+          <div id="days" class="days"></div>
+          <div id="slots" class="times"></div>
+        </div>
+        <form id="booking-form" class="stack">
+          <label>Motif de consultation
+            <textarea name="reason" rows="4" minlength="4" maxlength="500" required></textarea>
+          </label>
+          <button>Confirmer le rendez-vous</button>
+        </form>
+      </section>
+
+      <section id="my-appointments" class="card">
+        <h2>Mes rendez-vous</h2>
+        <table>
+          <thead>
+            <tr><th>Heure</th><th>Médecin</th><th>Motif</th><th>Statut</th><th>Action</th></tr>
+          </thead>
+          <tbody id="appointments"></tbody>
+        </table>
+      </section>
+    </main>
+
+    <p id="message" class="message" role="status" hidden></p>
+
+    <!-- les modèles que JavaScript copie, ils ne s'affichent pas tout seuls -->
+    <template id="doctor-template">
+      <article class="card doctor">
+        <span class="avatar" data-field="initials" aria-hidden="true"></span>
+        <h2 data-field="name"></h2>
+        <strong data-field="specialty"></strong>
+        <p class="soft" data-field="bio"></p>
+        <button class="secondary">Voir ses heures libres</button>
+      </article>
+    </template>
+
+    <template id="day-template">
+      <button type="button">
+        <span data-field="weekday"></span>
+        <strong data-field="number"></strong>
+        <span data-field="month"></span>
+        <span data-field="free"></span>
+      </button>
+    </template>
+
+    <template id="appointment-template">
+      <tr>
+        <td><span class="time" data-field="time"></span></td>
+        <td data-field="doctor"></td>
+        <td data-field="reason"></td>
+        <td><span class="status" data-field="status"></span></td>
+        <td class="actions">
+          <a>PDF</a>
+          <button class="danger">Annuler</button>
+        </td>
+      </tr>
+    </template>
+  </body>
+</html>

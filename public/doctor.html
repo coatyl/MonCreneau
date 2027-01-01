@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>MonCréneau : espace médecin</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="/style.css">
+    <script type="module" src="/js/doctor.js"></script>
+  </head>
+  <body class="dashboard">
+    <header class="side">
+      <a class="brand" href="/doctor.html">MonCréneau</a>
+      <a href="/doctor.html" aria-current="page">Mon planning</a>
+      <a href="#slot-form">Ajouter un créneau</a>
+      <span id="user-name"></span>
+      <button id="logout" class="secondary">Déconnexion</button>
+    </header>
+
+    <main>
+      <h1>Mon planning</h1>
+
+      <!-- les id ont le même nom que les chiffres calculés dans doctor.js -->
+      <section class="card numbers">
+        <div><span class="number" id="today"></span>rendez-vous aujourd'hui</div>
+        <div><span class="number" id="upcoming"></span>rendez-vous à venir</div>
+        <div><span class="number" id="unfinished"></span>à terminer</div>
+        <div><span class="number" id="free"></span>créneaux libres</div>
+      </section>
+
+      <div class="pair">
+        <section class="next">
+          <p>Votre prochain patient</p>
+          <strong id="next-date"></strong>
+          <p id="next-details"></p>
+        </section>
+
+        <form id="slot-form" class="card">
+          <h2>Ajouter un créneau</h2>
+          <div class="fields">
+            <label>Début
+              <input name="startsAt" type="datetime-local" required>
+            </label>
+            <label>Fin (2 h maximum)
+              <input name="endsAt" type="datetime-local" required>
+            </label>
+            <button>Ajouter</button>
+          </div>
+        </form>
+      </div>
+
+      <section id="my-planning" class="card">
+        <table>
+          <thead>
+            <tr><th>Créneau</th><th>Patient</th><th>Motif</th><th>Statut</th><th>Action</th></tr>
+          </thead>
+          <tbody id="planning"></tbody>
+        </table>
+      </section>
+    </main>
+
+    <p id="message" class="message" role="status" hidden></p>
+
+    <!-- doctor.js copie cette ligne pour chaque créneau -->
+    <template id="slot-template">
+      <tr>
+        <td><span class="time" data-field="time"></span></td>
+        <td data-field="patient"></td>
+        <td data-field="reason"></td>
+        <td><span class="status" data-field="status"></span></td>
+        <td class="actions">
+          <button class="secondary" data-action="complete">Terminer</button>
+          <button class="danger" data-action="delete">Supprimer</button>
+        </td>
+      </tr>
+    </template>
+  </body>
+</html>

@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>MonCréneau : administration</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="/style.css">
+    <script type="module" src="/js/admin.js"></script>
+  </head>
+  <body class="dashboard">
+    <header class="side">
+      <a class="brand" href="/admin.html">MonCréneau</a>
+      <a href="/admin.html" aria-current="page">Statistiques</a>
+      <span id="user-name"></span>
+      <button id="logout" class="secondary">Déconnexion</button>
+    </header>
+
+    <main>
+      <h1>Le cabinet en chiffres</h1>
+
+      <!-- les id ont le même nom que les chiffres envoyés par l'API -->
+      <section class="card numbers">
+        <div><span class="number" id="users"></span>utilisateurs</div>
+        <div><span class="number" id="doctors"></span>médecins</div>
+        <div><span class="number" id="appointments"></span>rendez-vous</div>
+        <div><span class="number" id="upcoming"></span>à venir</div>
+      </section>
+
+      <section class="card">
+        <h2>Rendez-vous à venir</h2>
+        <progress id="share" aria-label="Part des rendez-vous à venir"></progress>
+        <p id="share-text" class="soft"></p>
+      </section>
+    </main>
+
+    <p id="message" class="message" role="status" hidden></p>
+  </body>
+</html>
